@@ -117,6 +117,45 @@ public sealed class StructTests
     }
 
     [Fact]
+    public void StatusConvert_EncodeAndDecode_RoundTrip()
+    {
+        var value = new NumericStruct
+        {
+            Flag = true,
+            B = 7,
+            S = -2,
+            US = 40000,
+            I = -123456,
+            UI = 4_000_000_000,
+            F = 3.25f,
+            D = 2.718281828459045
+        };
+
+        byte[] encoded = S7StatusConvert.Encode(value);
+
+        Assert.Equal(26, encoded.Length);
+
+        NumericStruct decoded = S7StatusConvert.Decode<NumericStruct>(encoded);
+
+        Assert.True(decoded.Flag);
+        Assert.Equal(7, decoded.B);
+        Assert.Equal((short)-2, decoded.S);
+        Assert.Equal((ushort)40000, decoded.US);
+        Assert.Equal(-123456, decoded.I);
+        Assert.Equal(4_000_000_000u, decoded.UI);
+        Assert.Equal(3.25f, decoded.F);
+        Assert.Equal(2.718281828459045, decoded.D);
+
+        var text = new StringStruct { Name = "MAIN", Label = "主电机", Code = "ABCD" };
+        byte[] textData = S7StatusConvert.Encode(text);
+        StringStruct decodedText = S7StatusConvert.Decode<StringStruct>(textData);
+
+        Assert.Equal("MAIN", decodedText.Name);
+        Assert.Equal("主电机", decodedText.Label);
+        Assert.Equal("ABCD", decodedText.Code);
+    }
+
+    [Fact]
     public void Codec_StringRoundTrip_SupportsAllThreeEncodings()
     {
         var value = new StringStruct
