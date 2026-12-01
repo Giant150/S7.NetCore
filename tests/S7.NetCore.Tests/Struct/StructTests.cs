@@ -131,11 +131,11 @@ public sealed class StructTests
             D = 2.718281828459045
         };
 
-        byte[] encoded = S7StatusConvert.Encode(value);
+        byte[] encoded = S7StructConvert.ToRawData(value);
 
         Assert.Equal(26, encoded.Length);
 
-        NumericStruct decoded = S7StatusConvert.Decode<NumericStruct>(encoded);
+        NumericStruct decoded = S7StructConvert.Decode<NumericStruct>(encoded);
 
         Assert.True(decoded.Flag);
         Assert.Equal(7, decoded.B);
@@ -147,8 +147,8 @@ public sealed class StructTests
         Assert.Equal(2.718281828459045, decoded.D);
 
         var text = new StringStruct { Name = "MAIN", Label = "主电机", Code = "ABCD" };
-        byte[] textData = S7StatusConvert.Encode(text);
-        StringStruct decodedText = S7StatusConvert.Decode<StringStruct>(textData);
+        byte[] textData = S7StructConvert.Encode(text);
+        StringStruct decodedText = S7StructConvert.Decode<StringStruct>(textData);
 
         Assert.Equal("MAIN", decodedText.Name);
         Assert.Equal("主电机", decodedText.Label);
