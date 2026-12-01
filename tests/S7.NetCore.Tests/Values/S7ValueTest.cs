@@ -1,4 +1,5 @@
 using S7.NetCore;
+using S7.NetCore.Internal;
 
 namespace S7.NetCore.Tests.Values;
 
@@ -62,6 +63,30 @@ public sealed class S7ValueTest
             () => S7Value.FromString(null!));
 
         Assert.Equal("value", exception.ParamName);
+    }
+
+    [Fact]
+    public void FromRawData_DecodesSupportedDataTypes()
+    {
+        Assert.True(S7Value.FromRawData(new byte[] { 0x01 }, S7DataType.Bool).AsBoolean());
+        Assert.Equal((byte)0x7F, S7Value.FromRawData(new byte[] { 0x7F }, S7DataType.Byte).AsByte());
+        Assert.Equal((ushort)0x1234, S7Value.FromRawData(new byte[] { 0x12, 0x34 }, S7DataType.Word).AsUInt16());
+        Assert.Equal((short)-1, S7Value.FromRawData(new byte[] { 0xFF, 0xFF }, S7DataType.Int).AsInt16());
+        Assert.Equal(0x11223344u, S7Value.FromRawData(new byte[] { 0x11, 0x22, 0x33, 0x44 }, S7DataType.DWord).AsUInt32());
+        Assert.Equal(-1, S7Value.FromRawData(new byte[] { 0xFF, 0xFF, 0xFF, 0xFF }, S7DataType.DInt).AsInt32());
+        Assert.Equal(1.5f, S7Value.FromRawData(new byte[] { 0x3F, 0xC0, 0x00, 0x00 }, S7DataType.Real).AsSingle());
+        Assert.Equal(
+            2.5,
+            S7Value.FromRawData(new byte[] { 0x40, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 }, S7DataType.LReal).AsDouble());
+        Assert.Equal(
+            "HELLO",
+            S7Value.FromRawData(new byte[] { 0x48, 0x45, 0x4C, 0x4C, 0x4F, 0x00, 0x00 }, S7DataType.String).AsString());
+
+        byte[] s7String = S7ValueCodec.Encode(S7DataType.S7String, S7Value.FromString("S7-PLC"), 16);
+        Assert.Equal("S7-PLC", S7Value.FromRawData(s7String, S7DataType.S7String).AsString());
+
+        byte[] s7WString = S7ValueCodec.Encode(S7DataType.S7WString, S7Value.FromString("温度A1"), 16);
+        Assert.Equal("温度A1", S7Value.FromRawData(s7WString, S7DataType.S7WString).AsString());
     }
 
     [Fact]

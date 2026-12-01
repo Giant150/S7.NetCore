@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using S7.NetCore.Internal;
 
 namespace S7.NetCore;
 
@@ -167,6 +168,29 @@ public readonly struct S7Value
     {
         ArgumentNullException.ThrowIfNull(value);
         return new S7Value(ValueKind.String, S7DataType.S7WString, stringValue: value);
+    }
+
+    /// <summary>
+    /// 按指定的 S7 数据类型把原始字节数据解码为值对象。
+    /// </summary>
+    /// <param name="rawData">原始字节数据，按大端序解释；字符串类型按数据段长度推断容量。</param>
+    /// <param name="dataType">数据类型。</param>
+    /// <returns>解码后的值对象。</returns>
+    /// <exception cref="S7ClientException">数据类型不受支持，或数据长度、编码非法。</exception>
+    public static S7Value FromRawData(ReadOnlySpan<byte> rawData, S7DataType dataType)
+    {
+        return S7ValueCodec.Decode(dataType, rawData, InferCapacity(dataType, rawData.Length));
+    }
+
+    private static int InferCapacity(S7DataType dataType, int length)
+    {
+        return dataType switch
+        {
+            S7DataType.String => length,
+            S7DataType.S7String => length - 2,
+            S7DataType.S7WString => (length - S7WStringRules.HeaderSize) / 2,
+            _ => 0
+        };
     }
 
     /// <summary>值是否以字符串种类承载（String/S7String/S7WString 均为真）。</summary>
