@@ -90,6 +90,35 @@ public sealed class S7ValueTest
     }
 
     [Fact]
+    public void ToRawData_EncodesSupportedDataTypes()
+    {
+        Assert.Equal(new byte[] { 0x01 }, S7Value.FromBool(true).ToRawData(S7DataType.Bool));
+        Assert.Equal(new byte[] { 0x7F }, S7Value.FromByte(0x7F).ToRawData(S7DataType.Byte));
+        Assert.Equal(new byte[] { 0x12, 0x34 }, S7Value.FromUInt16(0x1234).ToRawData(S7DataType.Word));
+        Assert.Equal(new byte[] { 0xFF, 0xFF }, S7Value.FromInt16(-1).ToRawData(S7DataType.Int));
+        Assert.Equal(new byte[] { 0x11, 0x22, 0x33, 0x44 }, S7Value.FromUInt32(0x11223344).ToRawData(S7DataType.DWord));
+        Assert.Equal(new byte[] { 0xFF, 0xFF, 0xFF, 0xFF }, S7Value.FromInt32(-1).ToRawData(S7DataType.DInt));
+        Assert.Equal(new byte[] { 0x3F, 0xC0, 0x00, 0x00 }, S7Value.FromSingle(1.5f).ToRawData(S7DataType.Real));
+        Assert.Equal(
+            new byte[] { 0x40, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 },
+            S7Value.FromDouble(2.5).ToRawData(S7DataType.LReal));
+
+        byte[] text = S7Value.FromString("HELLO").ToRawData(S7DataType.String, 8);
+        Assert.Equal(8, text.Length);
+        Assert.Equal("HELLO", S7Value.FromRawData(text, S7DataType.String).AsString());
+
+        byte[] s7String = S7Value.FromS7String("S7-PLC").ToRawData(S7DataType.S7String, 16);
+        Assert.Equal(18, s7String.Length);
+        Assert.Equal("S7-PLC", S7Value.FromRawData(s7String, S7DataType.S7String).AsString());
+
+        byte[] s7WString = S7Value.FromS7WString("温度A1").ToRawData(S7DataType.S7WString, 16);
+        Assert.Equal(36, s7WString.Length);
+        Assert.Equal("温度A1", S7Value.FromRawData(s7WString, S7DataType.S7WString).AsString());
+
+        Assert.Equal(new byte[] { 0x12, 0x34 }, S7Value.FromUInt16(0x1234).ToRawData(2));
+    }
+
+    [Fact]
     public void ToValue_ReturnsStoredValueForEverySupportedType()
     {
         Assert.True(S7Value.FromBool(true).ToValue<bool>());

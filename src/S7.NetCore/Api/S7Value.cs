@@ -193,6 +193,29 @@ public readonly struct S7Value
         };
     }
 
+    /// <summary>
+    /// 按指定的 S7 数据类型把值对象编码为原始字节数据。
+    /// </summary>
+    /// <param name="dataType">数据类型。</param>
+    /// <param name="capacity">字符串容量；仅 String、S7String、S7WString 使用，非字符串类型忽略。</param>
+    /// <returns>按大端序编码的原始字节数据。</returns>
+    /// <exception cref="S7ClientException">数据类型不受支持、容量非法或值无法编码。</exception>
+    public byte[] ToRawData(S7DataType dataType, int capacity = 0)
+    {
+        return S7ValueCodec.Encode(dataType, this, capacity);
+    }
+
+    /// <summary>
+    /// 按值来源的默认数据类型把值对象编码为原始字节数据。
+    /// </summary>
+    /// <param name="capacity">字符串容量；仅 String、S7String、S7WString 使用，非字符串类型忽略。</param>
+    /// <returns>按大端序编码的原始字节数据。</returns>
+    /// <exception cref="S7ClientException">数据类型不受支持、容量非法或值无法编码。</exception>
+    public byte[] ToRawData(int capacity = 0)
+    {
+        return S7ValueCodec.Encode(_dataType, this, capacity);
+    }
+
     /// <summary>值是否以字符串种类承载（String/S7String/S7WString 均为真）。</summary>
     public bool IsStringValue => _kind == ValueKind.String;
 
