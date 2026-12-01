@@ -11,4 +11,27 @@ public readonly record struct S7StructReadResult<T>(
     T Value,
     int BytesOccupied,
     S7Address Address)
-    where T : struct;
+    where T : struct
+{
+    private readonly ReadOnlyMemory<byte> _rawData;
+
+    /// <summary>
+    /// 使用解码结构体、占用长度、解析地址与原始返回字节数据创建结果。
+    /// </summary>
+    /// <param name="value">解码后的结构体。</param>
+    /// <param name="bytesOccupied">结构体映射字段的总占用长度。</param>
+    /// <param name="address">解析后的字节地址。</param>
+    /// <param name="rawData">PLC 返回的原始字节数据。</param>
+    public S7StructReadResult(
+        T value,
+        int bytesOccupied,
+        S7Address address,
+        ReadOnlyMemory<byte> rawData)
+        : this(value, bytesOccupied, address)
+    {
+        _rawData = rawData;
+    }
+
+    /// <summary>本次读取从 PLC 返回的原始字节数据。</summary>
+    public ReadOnlySpan<byte> RawData => _rawData.Span;
+}

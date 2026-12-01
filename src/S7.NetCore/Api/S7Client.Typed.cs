@@ -14,7 +14,7 @@ public sealed partial class S7Client
     /// </summary>
     /// <param name="request">类型化读取请求。</param>
     /// <param name="cancellationToken">取消令牌。</param>
-    /// <returns>解码后的值、占用字节数与解析后的地址。</returns>
+    /// <returns>解码后的值、占用字节数、解析后的地址与 PLC 返回的原始字节数据。</returns>
     /// <exception cref="S7ClientException">
     /// 地址或类型非法（<see cref="S7ErrorCategory.InvalidArgument"/>）、PLC 返回错误、
     /// 协议数据非法（404/406/407/408/409）、超时或取消。失败时不返回任何部分值。
@@ -70,7 +70,7 @@ public sealed partial class S7Client
                     capacity: CapacityForLog(validation.DataType, validation.EffectiveCapacity),
                     value: boolValue);
 
-                return new S7TypedReadResult(boolValue, 1, address)
+                return new S7TypedReadResult(boolValue, 1, address, bitData)
                 {
                     DataType = validation.DataType,
                     EffectiveCapacity = validation.EffectiveCapacity
@@ -96,7 +96,7 @@ public sealed partial class S7Client
                 capacity: CapacityForLog(validation.DataType, validation.EffectiveCapacity),
                 value: decoded);
 
-            return new S7TypedReadResult(decoded, validation.BytesOccupied, address)
+            return new S7TypedReadResult(decoded, validation.BytesOccupied, address, data)
             {
                 DataType = validation.DataType,
                 EffectiveCapacity = validation.EffectiveCapacity

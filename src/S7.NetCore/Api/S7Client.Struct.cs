@@ -15,7 +15,7 @@ public sealed partial class S7Client
     /// <typeparam name="T">结构体类型；支持 bool、byte、short、ushort、int、uint、float、double 与带容量标注的 string 字段。</typeparam>
     /// <param name="address">仅支持 <c>DBn.DBBm</c> 字节地址。</param>
     /// <param name="cancellationToken">取消令牌。</param>
-    /// <returns>解码后的结构体、总占用长度与解析地址。</returns>
+    /// <returns>解码后的结构体、总占用长度、解析地址与 PLC 返回的原始字节数据。</returns>
     /// <exception cref="S7ClientException">
     /// 布局非法（132/136/139）、地址非法（130/140/137）、PLC 返回错误、解码失败（404/406/407/408/409）、
     /// 超时、取消或会话重连中（204）。
@@ -75,7 +75,8 @@ public sealed partial class S7Client
             return new S7StructReadResult<T>(
                 value,
                 snapshot.TotalLength,
-                parsed);
+                parsed,
+                data);
         }
         catch (S7ClientException exception)
         {

@@ -20,6 +20,7 @@ public sealed class TypedReadPathTests
 
         Assert.Equal((ushort)0x1234, result.Value.AsUInt16());
         Assert.Equal(2, result.BytesOccupied);
+        Assert.Equal(new byte[] { 0x12, 0x34 }, result.RawData.ToArray());
         Assert.Equal(S7Area.DataBlock, result.Address.Area);
         Assert.Equal(1, result.Address.DbNumber);
         Assert.Equal(0, result.Address.StartByte);
@@ -58,6 +59,7 @@ public sealed class TypedReadPathTests
 
         Assert.True(result.Value.AsBoolean());
         Assert.Equal(1, result.BytesOccupied);
+        Assert.Equal(new byte[] { 0b0000_1000 }, result.RawData.ToArray());
 
         IReadOnlyList<ChunkBoundary> chunks = ChunkFrameInspector.ReadChunks(transport.ReceivedFrames);
         Assert.Single(chunks);

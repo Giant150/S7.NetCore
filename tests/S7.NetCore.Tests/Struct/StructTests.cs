@@ -252,6 +252,7 @@ public sealed class StructTests
         S7StructReadResult<NumericStruct> result = await client.ReadStructAsync<NumericStruct>("DB2.DBB0");
 
         Assert.Equal(26, result.BytesOccupied);
+        Assert.Equal(encoded, result.RawData.ToArray());
         Assert.True(result.Value.Flag);
         Assert.Equal((short)-12, result.Value.S);
         Assert.Equal("DB2.DBB0", result.Address.Expression);
