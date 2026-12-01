@@ -131,7 +131,7 @@ public sealed class StructTests
             D = 2.718281828459045
         };
 
-        byte[] encoded = S7StructConvert.ToRawData(value);
+        byte[] encoded = S7StructConvert.Encode(value);
 
         Assert.Equal(26, encoded.Length);
 
